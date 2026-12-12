@@ -6,6 +6,24 @@ fn future_value(principal: f64, rate: f64, years: u32) -> f64 {
     return fv
 }
 
+fn when_principal_doubles(rate: f64) -> f64 {
+    return (2 as f64).log2() / (1 as f64 + rate).log2()
+}
+
+fn compute_log(f: f64) {
+    println!("{}", f.log2())
+}
+
+fn present_value(cash_flows: &[f64], rate: f64) -> f64 {
+    let mut sum_of_pf = 0 as f64;
+    for (idx, cf) in cash_flows.iter().enumerate() {
+        let idx = idx + 1;
+        let b = cf / (1 as f64 + rate).powf(idx as f64);
+        sum_of_pf += b;
+    }
+    sum_of_pf
+}
+
 fn main() {
     // future value calculation
     let years = 10;
@@ -25,4 +43,27 @@ fn main() {
         years += 1;
     }
     println!("principal doubles in {} years", years);
+
+    // Using function
+    let n_doubles = when_principal_doubles(RATE);
+    println!("n_doubles: {}", n_doubles);
+
+    // if rate is 6%
+    let new_rate = 0.06;
+    let n_doubles = when_principal_doubles(new_rate);
+    println!("if rate is 6%, principal doubles in {} years", n_doubles);
+
+    // if rate is 100%
+    let new_rate = 1.00;
+    let n_new = when_principal_doubles(new_rate);
+    println!("if rate is 100%, principal doubles in {} years", n_new);
+
+    // Compute log
+    compute_log(1.03);
+
+    // Compute cash flows
+    let cash_flows = [5.0, 5.0, 105.0];
+    let discount_rate = 0.07;
+    let sum_of_pv = present_value(&cash_flows, discount_rate);
+    println!("{}", sum_of_pv);
 }
