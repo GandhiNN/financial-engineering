@@ -24,6 +24,24 @@ fn present_value(cash_flows: &[f64], rate: f64) -> f64 {
     sum_of_pf
 }
 
+fn calculate_bond_rate(target_value: f64, cash_flows: &[f64]) -> (f64, f64) {
+    let mut lo = 0.0;
+    let mut hi = 1.0;
+    loop {
+        let mid = (lo + hi) / 2 as f64;
+        let s = present_value(cash_flows, mid);
+        if s > target_value {
+            lo = mid;
+        }
+        else if s < target_value {
+            hi = mid;
+        }
+        if (target_value - s).abs() <= 0.0000000001 {
+            return (mid, s);
+        }
+    }
+}    
+
 fn main() {
     // future value calculation
     let years = 10;
@@ -66,4 +84,10 @@ fn main() {
     let discount_rate = 0.07;
     let sum_of_pv = present_value(&cash_flows, discount_rate);
     println!("{}", sum_of_pv);
+
+    // Compute bond rage
+    let cash_flows = [5.0, 5.0, 105.0];
+    let target_pv = 97.0;
+    let (bond_rate, computed_value) = calculate_bond_rate(target_pv, &cash_flows);
+    println!("Bond rate {} to achieve target_pv of {}, with computed value of {}", bond_rate, target_pv, computed_value);
 }
