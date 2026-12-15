@@ -24,10 +24,23 @@ fn present_value(cash_flows: &[f64], rate: f64) -> f64 {
     sum_of_pf
 }
 
-fn calculate_bond_rate(target_value: f64, cash_flows: &[f64]) -> (f64, f64) {
-    let mut lo = 0.0;
+fn compute_discount_factor(rate: f64, years: u32) {
+    let disc_fac =  1.0/(1.0+rate).powf(years as f64);
+    println!("discount factor for rate {} at year: {}, is {}", rate, years, disc_fac);
+}
+
+fn calculate_bond_rate(target_value: f64, cash_flows: &[f64]) -> Result<(f64, f64), String> {
+    let mut lo = -0.99;
     let mut hi = 1.0;
-    loop {
+    // Price check at both boundaries
+    let price_at_lo = present_value(cash_flows, lo);
+    let price_at_hi = present_value(cash_flows, hi);
+    // if price_at_lo < target_value then the rate is not found in the bracket
+    // or if price at hi > target_value then the rate is not found in the bracket 
+    if price_at_lo < target_value || price_at_hi > target_value {
+        return Err("There is no rate in the bracket".to_string())
+    }
+    for _ in 0..200 {
         let mid = (lo + hi) / 2 as f64;
         let s = present_value(cash_flows, mid);
         if s > target_value {
@@ -37,9 +50,10 @@ fn calculate_bond_rate(target_value: f64, cash_flows: &[f64]) -> (f64, f64) {
             hi = mid;
         }
         if (target_value - s).abs() <= 0.0000000001 {
-            return (mid, s);
+            return Ok((mid, s));
         }
     }
+    Err("No value is returned".to_string())
 }    
 
 fn main() {
@@ -85,9 +99,27 @@ fn main() {
     let sum_of_pv = present_value(&cash_flows, discount_rate);
     println!("{}", sum_of_pv);
 
-    // Compute bond rage
-    let cash_flows = [5.0, 5.0, 105.0];
-    let target_pv = 97.0;
-    let (bond_rate, computed_value) = calculate_bond_rate(target_pv, &cash_flows);
-    println!("Bond rate {} to achieve target_pv of {}, with computed value of {}", bond_rate, target_pv, computed_value);
+    // // Compute bond rate
+    // let cash_flows = [5.0, 5.0, 105.0];
+    // let target_value = 97.0;
+    // match calculate_bond_rate(target_value, &cash_flows) {
+    //     Ok((rate, value)) => println!("Rate: {} produces value of: {}", rate, value),
+    //     Err(error) => println!("Error: {}", error),
+    // }
+
+    // Test with impossible target value
+    let target_value_too_small = 10.0;
+    match calculate_bond_rate(target_value_too_small, &cash_flows) {
+        Ok((rate, value)) => println!("Rate: {} produces value of: {}", rate, value),
+        Err(error) => println!("Error: {}", error),
+    }
+
+    // Compute discount factor at year 3
+    let years = 3;
+    let rate_1 = 0.04;
+    let rate_2 = 0.05;
+    let rate_3 = 0.06;
+    compute_discount_factor(rate_1, years);
+    compute_discount_factor(rate_2, years);
+    compute_discount_factor(rate_3, years);
 }
