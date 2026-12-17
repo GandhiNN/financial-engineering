@@ -114,12 +114,24 @@ fn main() {
         Err(error) => println!("Error: {}", error),
     }
 
-    // Compute discount factor at year 3
+    // Compute discount factor at year 3 using different rate
     let years = 3;
-    let rate_1 = 0.04;
-    let rate_2 = 0.05;
-    let rate_3 = 0.06;
+    let rate_1 = 0.01;
+    let rate_2 = 0.02;
+    let rate_3 = 0.03;
+    let rate_4 = 0.04;
+    let rate_5 = 0.05;
+    let rate_6 = 0.06;
+    let rate_7 = 0.07;
+    let rate_8 = 0.08;
+    let rate_9 = 0.99;
     compute_discount_factor(rate_1, years);
     compute_discount_factor(rate_2, years);
     compute_discount_factor(rate_3, years);
+    compute_discount_factor(rate_4, years);
+    compute_discount_factor(rate_5, years);
+    compute_discount_factor(rate_6, years);
+    compute_discount_factor(rate_7, years);
+    compute_discount_factor(rate_8, years);
+    compute_discount_factor(rate_9, years);
 }
